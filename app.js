@@ -1,4 +1,5 @@
 /* Pakkauslista – reissuun lähtiessä kuitataan tavarat pakatuiksi.
+   Napautus = pakattu, pitkä painallus = ei oteta mukaan.
    Kaikki tiedot tallennetaan selaimen localStorageen (avain KEY). */
 const KEY = 'pakkauslista-v1';
 const DEFAULT = {
@@ -8,6 +9,7 @@ const DEFAULT = {
   'Elektroniikka': ['TUVE-kone','Laturi','Adapteri'],
   'Muu': ['Henkilökortti','Henkilökortti (työ)','Passi']
 };
+const LONG_PRESS_MS = 500;
 
 let uid = 0;
 const newId = () => Date.now().toString(36) + (uid++).toString(36);
@@ -16,7 +18,7 @@ function defaultState() {
   return {
     cats: Object.entries(DEFAULT).map(([name, items]) => ({
       name, open: true,
-      items: items.map(n => ({ id: newId(), name: n, packed: false }))
+      items: items.map(n => ({ id: newId(), name: n, packed: false, skip: false }))
     }))
   };
 }
@@ -37,28 +39,31 @@ let editMode = false;
 
 const $ = id => document.getElementById(id);
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function render() {
   const list = $('list');
   list.innerHTML = '';
-  let done = 0, total = 0;
+  let packed = 0, skipped = 0, total = 0;
 
   state.cats.forEach((cat, ci) => {
-    const packed = cat.items.filter(i => i.packed).length;
-    done += packed; total += cat.items.length;
+    const p = cat.items.filter(i => i.packed).length;
+    const s = cat.items.filter(i => i.skip).length;
+    const need = cat.items.length - s;
+    packed += p; skipped += s; total += cat.items.length;
 
     const sec = document.createElement('section');
     if (!cat.open) sec.classList.add('closed');
-    const complete = cat.items.length > 0 && packed === cat.items.length;
+    const complete = cat.items.length > 0 && p === need;
     sec.innerHTML = `
       <div class="cat-head${complete ? ' done' : ''}">
         <span><span class="arrow">▾</span>${esc(cat.name)}</span>
-        <span class="count">${complete ? '✓ ' : ''}${packed}/${cat.items.length}</span>
+        <span class="count">${complete ? '✓ ' : ''}${p}/${need}</span>
       </div>
       <ul>${cat.items.map(it => `
-        <li data-c="${ci}" data-id="${it.id}" class="${it.packed ? 'packed' : ''}">
-          <span class="check">${CHECK}</span>
+        <li data-c="${ci}" data-id="${it.id}" class="${it.packed ? 'packed' : it.skip ? 'skip' : ''}">
+          <span class="check">${it.skip ? CROSS : CHECK}</span>
           <span class="name">${esc(it.name)}</span>
           <button class="del" type="button" aria-label="Poista">×</button>
         </li>`).join('')}</ul>`;
@@ -66,10 +71,12 @@ function render() {
     list.appendChild(sec);
   });
 
-  $('done').textContent = done;
-  $('total').textContent = total;
-  $('fill').style.width = total ? (done / total * 100) + '%' : '0';
-  $('allDone').classList.toggle('show', total > 0 && done === total);
+  const need = total - skipped;
+  $('done').textContent = packed;
+  $('total').textContent = need;
+  $('skipped').textContent = skipped ? ` · ${skipped} ei mukaan` : '';
+  $('fill').style.width = need ? (packed / need * 100) + '%' : '0';
+  $('allDone').classList.toggle('show', total > 0 && packed === need);
 
   const sel = $('newCat'), prev = sel.value;
   sel.innerHTML = state.cats.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('')
@@ -77,23 +84,62 @@ function render() {
   if (prev && sel.querySelector(`option[value="${prev}"]`)) sel.value = prev;
 }
 
-$('list').addEventListener('click', e => {
-  const li = e.target.closest('li');
-  if (!li) return;
+function itemOf(li) {
   const cat = state.cats[li.dataset.c];
-  const idx = cat.items.findIndex(i => i.id === li.dataset.id);
-  if (e.target.closest('.del')) {
-    if (confirm(`Poistetaanko "${cat.items[idx].name}"?`)) {
-      cat.items.splice(idx, 1);
-      if (!cat.items.length && confirm(`Kategoria "${cat.name}" on tyhjä. Poistetaanko se?`)) {
-        state.cats.splice(li.dataset.c, 1);
-      }
+  return { cat, idx: cat.items.findIndex(i => i.id === li.dataset.id) };
+}
+
+// Napautus: pakattu / ei pakattu. Pitkä painallus: ei mukaan / takaisin listalle.
+let press = null;
+const list = $('list');
+
+list.addEventListener('pointerdown', e => {
+  const li = e.target.closest('li');
+  if (!li || editMode || e.target.closest('.del')) return;
+  press = {
+    li, x: e.clientX, y: e.clientY, long: false,
+    timer: setTimeout(() => {
+      press.long = true;
+      const { cat, idx } = itemOf(li);
+      const it = cat.items[idx];
+      it.skip = !it.skip;
+      if (it.skip) it.packed = false;
+      if (navigator.vibrate) navigator.vibrate(30);
       save(); render();
-    }
-    return;
+    }, LONG_PRESS_MS)
+  };
+});
+list.addEventListener('pointermove', e => {
+  if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress();
+});
+list.addEventListener('pointercancel', cancelPress);
+function cancelPress() {
+  if (press) clearTimeout(press.timer);
+  press = null;
+}
+list.addEventListener('pointerup', () => {
+  if (!press) return;
+  clearTimeout(press.timer);
+  if (!press.long) {
+    const { cat, idx } = itemOf(press.li);
+    const it = cat.items[idx];
+    if (it.skip) it.skip = false;
+    else it.packed = !it.packed;
+    save(); render();
   }
-  if (editMode) return;
-  cat.items[idx].packed = !cat.items[idx].packed;
+  press = null;
+});
+list.addEventListener('contextmenu', e => { if (e.target.closest('li')) e.preventDefault(); });
+
+list.addEventListener('click', e => {
+  if (!e.target.closest('.del')) return;
+  const li = e.target.closest('li');
+  const { cat, idx } = itemOf(li);
+  if (!confirm(`Poistetaanko "${cat.items[idx].name}"?`)) return;
+  cat.items.splice(idx, 1);
+  if (!cat.items.length && confirm(`Kategoria "${cat.name}" on tyhjä. Poistetaanko se?`)) {
+    state.cats.splice(li.dataset.c, 1);
+  }
   save(); render();
 });
 
@@ -109,7 +155,7 @@ $('addForm').addEventListener('submit', e => {
     ci = state.cats.length - 1;
   }
   const cat = state.cats[ci];
-  cat.items.push({ id: newId(), name, packed: false });
+  cat.items.push({ id: newId(), name, packed: false, skip: false });
   cat.open = true;
   $('newName').value = '';
   save(); render();
@@ -128,8 +174,8 @@ $('editBtn').onclick = () => {
 };
 
 $('resetBtn').onclick = () => {
-  if (!confirm('Tyhjennetäänkö kaikki kuittaukset seuraavaa reissua varten?')) return;
-  state.cats.forEach(c => c.items.forEach(i => i.packed = false));
+  if (!confirm('Tyhjennetäänkö kuittaukset ja "ei mukaan" -merkinnät seuraavaa reissua varten?')) return;
+  state.cats.forEach(c => c.items.forEach(i => { i.packed = false; i.skip = false; }));
   save(); render();
 };
 

@@ -14,14 +14,20 @@ sovellus avataan seuraavan kerran julkaisun jälkeen.
 
 ## Toiminta
 
-- **Kuittaus:** rivin napautus merkitsee tavaran pakatuksi, uusi napautus poistaa merkinnän.
+- **Kuittaus:** tavaran napautus merkitsee sen pakatuksi, uusi napautus poistaa merkinnän.
+- **Ei mukaan:** pitkä painallus merkitsee, ettei tavaraa oteta tällä kertaa
+  mukaan. Tavara himmenee eikä sitä lasketa pakattaviin. Uusi pitkä painallus
+  tai napautus palauttaa sen listalle.
+- **Kaksi saraketta:** tavarat näkyvät kahdessa sarakkeessa, jotta kategoria
+  mahtuu kerralla ruudulle.
 - **Kategoriat:** vaatteet, urheiluvermeet, hygienia, elektroniikka ja muu.
   Otsikon napautus pienentää tai avaa kategorian; otsikossa näkyy pakattujen määrä.
 - **Edistymispalkki** näyttää ylhäällä, montako tavaraa on pakattu.
 - **Lisäys:** alareunassa kirjoitetaan tavara ja valitaan kategoria
   (tai "+ Uusi kategoria").
 - **Muokkaa:** näyttää ×-napit, joilla tavaroita voi poistaa.
-- **Nollaa:** tyhjentää kuittaukset seuraavaa reissua varten; tavarat säilyvät.
+- **Nollaa:** tyhjentää kuittaukset ja "ei mukaan" -merkinnät seuraavaa
+  reissua varten; tavarat säilyvät.
 
 ## Julkaisu
 

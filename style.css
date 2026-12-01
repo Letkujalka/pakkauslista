@@ -52,26 +52,34 @@ section { background: var(--card); border-radius: var(--radius); margin: 0 0 12p
 section.closed .arrow { transform: rotate(-90deg); }
 section.closed ul { display: none; }
 
-ul { list-style: none; margin: 0; padding: 0; }
+/* Tavarat kahdessa sarakkeessa */
+ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
 li {
-  display: flex; align-items: center; gap: 12px; min-height: 52px;
-  padding: 10px 14px; border-top: 1px solid var(--line);
-  cursor: pointer; user-select: none; -webkit-user-select: none;
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px;
+  padding: 8px 6px 8px 10px; border-top: 1px solid var(--line);
+  font-size: .95rem; line-height: 1.2;
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
+li:nth-child(odd) { border-right: 1px solid var(--line); }
 li:active { background: var(--card2); }
 .check {
-  flex: none; width: 26px; height: 26px; border-radius: 50%;
-  border: 2px solid var(--muted); display: grid; place-items: center;
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--muted); display: grid; place-items: center; color: var(--muted);
   transition: background .15s, border-color .15s;
 }
-.check svg { width: 16px; height: 16px; opacity: 0; }
+.check svg { width: 14px; height: 14px; opacity: 0; }
 li.packed .check { background: var(--ok); border-color: var(--ok); }
-li.packed .check svg { opacity: 1; }
+li.packed .check svg, li.skip .check svg { opacity: 1; }
 li.packed .name { color: var(--muted); text-decoration: line-through; }
-.name { flex: 1; }
+li.skip { opacity: .45; }
+li.skip .check { border-style: dashed; }
+li.skip .name { font-style: italic; }
+.name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hint { color: var(--muted); font-size: .8rem; text-align: center; margin: 0 0 10px; }
 .del {
   display: none; border: 0; background: none; color: var(--miss);
-  font-size: 1.5rem; line-height: 1; padding: 4px 8px; cursor: pointer;
+  font-size: 1.4rem; line-height: 1; padding: 2px 6px; cursor: pointer;
 }
 body.edit .del { display: block; }
 body.edit li { cursor: default; }

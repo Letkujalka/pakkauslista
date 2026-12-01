@@ -17,10 +17,11 @@
     <button class="btn small" id="editBtn" type="button">Muokkaa</button>
     <button class="btn small" id="resetBtn" type="button">Nollaa</button>
   </div>
-  <div class="progress-text"><span>Pakattu</span><span><b id="done">0</b> / <span id="total">0</span></span></div>
+  <div class="progress-text"><span>Pakattu</span><span><b id="done">0</b> / <span id="total">0</span><span id="skipped"></span></span></div>
   <div class="bar"><div id="fill"></div></div>
 </header>
 <main>
+  <p class="hint">Napauta = pakattu · pitkä painallus = ei mukaan</p>
   <div class="alldone" id="allDone">✅ Kaikki pakattu – hyvää matkaa!</div>
   <div id="list"></div>
 </main>
