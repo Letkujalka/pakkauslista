@@ -27,8 +27,11 @@ sovellus avataan seuraavan kerran julkaisun jälkeen.
 - **Lisäys:** alareunassa kirjoitetaan tavara ja valitaan kategoria
   (tai "+ Uusi kategoria").
 - **Muokkaa:** näyttää ×-napit, joilla tavaroita voi poistaa.
-- **Nollaa:** tyhjentää kuittaukset ja "ei mukaan" -merkinnät seuraavaa
-  reissua varten; tavarat säilyvät.
+- **Oletuksena ei mukaan:** passi, työn henkilökortti, TUVE-kone,
+  piilolinssisetit, pitkät kalsongit ja koko Urheiluvermeet-kategoria
+  (`DEFAULT_SKIP` tiedostossa `app.js`).
+- **Nollaa:** tyhjentää kuittaukset seuraavaa reissua varten ja palauttaa
+  "ei mukaan" -merkinnät oletuksiin; tavarat säilyvät.
 
 ## Julkaisu
 

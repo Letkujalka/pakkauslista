@@ -9,23 +9,50 @@ const DEFAULT = {
   'Elektroniikka': ['TUVE-kone','Laturi','Adapteri'],
   'Muu': ['Henkilökortti','Henkilökortti (työ)','Passi']
 };
+// Tavarat, jotka ovat oletuksena "ei mukaan" -tilassa (myös Nollaa palauttaa ne siihen).
+// '*' = koko kategoria.
+const DEFAULT_SKIP = {
+  'Vaatteet': ['Pitkät kalsongit'],
+  'Urheiluvermeet': '*',
+  'Hygienia': ['Piilolinssisetit'],
+  'Elektroniikka': ['TUVE-kone'],
+  'Muu': ['Henkilökortti (työ)','Passi']
+};
+const VERSION = 2;
+const isDefaultSkip = (cat, name) =>
+  DEFAULT_SKIP[cat] === '*' || (DEFAULT_SKIP[cat] || []).includes(name);
 
 let uid = 0;
 const newId = () => Date.now().toString(36) + (uid++).toString(36);
 
 function defaultState() {
   return {
+    v: VERSION,
     cats: Object.entries(DEFAULT).map(([name, items]) => ({
       name, open: true,
-      items: items.map(n => ({ id: newId(), name: n, packed: false, skip: false }))
+      items: items.map(n => {
+        const d = isDefaultSkip(name, n);
+        return { id: newId(), name: n, packed: false, skip: d, defSkip: d };
+      })
     }))
   };
+}
+
+// Vanhat tallennukset: merkitään oletuksena "ei mukaan" -tavarat.
+function migrate(s) {
+  if ((s.v || 1) < 2) {
+    s.cats.forEach(c => c.items.forEach(i => {
+      if (isDefaultSkip(c.name, i.name)) { i.defSkip = true; i.skip = true; i.packed = false; }
+    }));
+  }
+  s.v = VERSION;
+  return s;
 }
 
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.cats)) return s;
+    if (s && Array.isArray(s.cats)) return migrate(s);
   } catch (e) {}
   return defaultState();
 }
@@ -34,6 +61,7 @@ function save() {
 }
 
 let state = load();
+save();
 let editMode = false;
 
 const $ = id => document.getElementById(id);
@@ -198,8 +226,8 @@ $('editBtn').onclick = () => {
 };
 
 $('resetBtn').onclick = () => {
-  if (!confirm('Tyhjennetäänkö kuittaukset ja "ei mukaan" -merkinnät seuraavaa reissua varten?')) return;
-  state.cats.forEach(c => c.items.forEach(i => { i.packed = false; i.skip = false; }));
+  if (!confirm('Tyhjennetäänkö kuittaukset seuraavaa reissua varten? "Ei mukaan" -merkinnät palaavat oletuksiin.')) return;
+  state.cats.forEach(c => c.items.forEach(i => { i.packed = false; i.skip = !!i.defSkip; }));
   save(); render();
 };
 
