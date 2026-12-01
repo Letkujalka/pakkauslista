@@ -1,6 +1,6 @@
 // Välimuisti, jotta sovellus toimii ilman verkkoyhteyttä.
 // Päivitys: kasvata CACHE-numeroa, kun tiedostot muuttuvat.
-const CACHE = 'pakkauslista-2';
+const CACHE = 'pakkauslista-3';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 

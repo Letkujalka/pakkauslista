@@ -17,7 +17,8 @@ sovellus avataan seuraavan kerran julkaisun jälkeen.
 - **Kuittaus:** tavaran napautus merkitsee sen pakatuksi, uusi napautus poistaa merkinnän.
 - **Ei mukaan:** pitkä painallus merkitsee, ettei tavaraa oteta tällä kertaa
   mukaan. Tavara himmenee eikä sitä lasketa pakattaviin. Uusi pitkä painallus
-  tai napautus palauttaa sen listalle.
+  tai napautus palauttaa sen listalle. Saman voi tehdä myös Muokkaa-tilassa
+  pelkällä napautuksella.
 - **Kaksi saraketta:** tavarat näkyvät kahdessa sarakkeessa, jotta kategoria
   mahtuu kerralla ruudulle.
 - **Kategoriat:** vaatteet, urheiluvermeet, hygienia, elektroniikka ja muu.
